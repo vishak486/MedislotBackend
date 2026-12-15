@@ -1,6 +1,7 @@
 ﻿using MedislotBackend.Models.Dtos;
 using MedislotBackend.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MedislotBackend.Controllers
 {
@@ -51,6 +52,13 @@ namespace MedislotBackend.Controllers
                 Role = User.FindFirst(
                     System.Security.Claims.ClaimTypes.Role)?.Value
             });
+        }
+
+        [HttpGet("admin-test")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult AdminTest()
+        {
+            return Ok("Welcome Admin! You have access.");
         }
     }
 }

@@ -8,37 +8,16 @@ namespace MedislotBackend.Data
     {
         public static void Configure(ModelBuilder modelBuilder)
         {
-            // Correct converter that actually converts Unspecified/Local to UTC
-            var dateTimeConverter = new ValueConverter<DateTime?, DateTime?>(
-                v => v.HasValue
-                    ? (v.Value.Kind == DateTimeKind.Utc
-                        ? v.Value
-                        : v.Value.ToUniversalTime())  // ← Actually converts the time
-                    : (DateTime?)null,
-                v => v.HasValue
-                    ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc)
-                    : (DateTime?)null);
+            // Only needed for DateTime? (Patient.DateOfBirth) - forces UTC for PostgreSQL
+            var utcConverter = new ValueConverter<DateTime?, DateTime?>(
+                v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v,
+                v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
 
-            // Apply to User entity
-            modelBuilder.Entity<User>()
-                .Property(u => u.CreatedAt)
-                .HasConversion(new ValueConverter<DateTime, DateTime>(
-                    v => v.Kind == DateTimeKind.Utc
-                        ? v
-                        : v.ToUniversalTime(),
-                    v => DateTime.SpecifyKind(v, DateTimeKind.Utc)));
-
-            // Apply to Patient entity
             modelBuilder.Entity<Patient>()
                 .Property(p => p.DateOfBirth)
-                .HasConversion(dateTimeConverter);
+                .HasConversion(utcConverter);
 
-            // Apply to Appointment entity
-            modelBuilder.Entity<Appointment>()
-                .Property(a => a.AppointmentDate)
-                .HasConversion(dateTimeConverter);
-
-            // Unique index for appointments
+            // Prevent double booking (partial unique index)
             modelBuilder.Entity<Appointment>()
                 .HasIndex(a => new
                 {

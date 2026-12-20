@@ -52,8 +52,10 @@ namespace MedislotBackend.Services
 
         public async Task<AuthResponseDto?> LoginAsync(LoginDto dto)
         {
+            var email = dto.Email.Trim();
+
             var user = await _context.Users
-                .FirstOrDefaultAsync(u => u.Email == dto.Email);
+                .FirstOrDefaultAsync(u => u.Email.ToLower() == email.ToLower());
 
             if (user == null || !user.IsActive)
                 return null;

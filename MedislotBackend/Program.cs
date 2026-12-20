@@ -31,6 +31,7 @@ builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 builder.Services.AddScoped<IPublicDoctorService, PublicDoctorService>();
 builder.Services.AddScoped<IDoctorAvailabilityService, DoctorAvailabilityService>();
 builder.Services.AddScoped<IDoctorLeaveService, DoctorLeaveService>();
+builder.Services.AddScoped<ISlotService, SlotService>();
 
 //Jwt Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]!;

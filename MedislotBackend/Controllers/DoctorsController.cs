@@ -11,10 +11,13 @@ namespace MedislotBackend.Controllers
     public class DoctorsController : ControllerBase
     {
         private readonly IPublicDoctorService _doctorService;
+        private readonly ISlotService _slotService;
 
-        public DoctorsController(IPublicDoctorService doctorService)
+
+        public DoctorsController(IPublicDoctorService doctorService, ISlotService slotService)
         {
             _doctorService = doctorService;
+            _slotService = slotService;
         }
 
         [HttpGet]
@@ -39,6 +42,25 @@ namespace MedislotBackend.Controllers
                 return NotFound("Doctor not found.");
 
             return Ok(result);
+        }
+
+        [HttpGet("{id:guid}/slots")]
+        public async Task<IActionResult> GetAvailableSlots(
+        Guid id, [FromQuery] DateOnly? date)
+        {
+            if (date == null)
+                return BadRequest("Date is required.");
+
+            var (data, error) = await _slotService
+                .GetAvailableSlotsAsync(id, date.Value);
+
+            if (error == "DoctorNotFound")
+                return NotFound("Doctor not found.");
+
+            if (error == "PastDate")
+                return BadRequest("Cannot select a past date.");
+
+            return Ok(data);
         }
     }
 }

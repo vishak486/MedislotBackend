@@ -243,5 +243,59 @@ namespace MedislotBackend.Services
             return (await LoadDtoAsync(appointment.Id), null);
         }
 
+        public async Task<List<AppointmentDto>> GetDoctorAppointmentsAsync(
+    Guid userId, DateOnly? date, string? status)
+        {
+            var query = _context.Appointments
+                .AsNoTracking()
+                .Where(a => a.Doctor.UserId == userId);
+
+            if (date.HasValue)
+                query = query.Where(a => a.AppointmentDate == date.Value);
+
+            if (!string.IsNullOrWhiteSpace(status))
+                query = query.Where(a => a.Status == status);
+
+            var appointments = await query
+                .Include(a => a.Doctor).ThenInclude(d => d.User)
+                .Include(a => a.Doctor).ThenInclude(d => d.Department)
+                .Include(a => a.Patient).ThenInclude(p => p.User)
+                .OrderBy(a => a.AppointmentDate)
+                .ThenBy(a => a.StartTime)
+                .ToListAsync();
+
+            return appointments.Select(ToDto).ToList();
+        }
+
+        public async Task<(AppointmentDto? Data, string? Error)> UpdateStatusAsync(
+        Guid userId, Guid appointmentId, string newStatus)
+        {
+            // Ownership check: the appointment must belong to this doctor
+            var appointment = await _context.Appointments
+                .FirstOrDefaultAsync(a =>
+                    a.Id == appointmentId && a.Doctor.UserId == userId);
+
+            if (appointment == null)
+                return (null, "NotFound");
+
+            // Allowed status changes
+            var allowed = appointment.Status switch
+            {
+                "Pending" => newStatus is "Confirmed" or "Cancelled",
+                "Confirmed" => newStatus is "Completed" or "NoShow" or "Cancelled",
+                _ => false
+            };
+
+            if (!allowed)
+                return (null, "InvalidTransition");
+
+            appointment.Status = newStatus;
+            appointment.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return (await LoadDtoAsync(appointment.Id), null);
+        }
+
     }
 }

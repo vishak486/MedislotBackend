@@ -59,6 +59,18 @@ namespace MedislotBackend.Services
             return TimeOnly.FromTimeSpan(end);
         }
 
+        private async Task<AppointmentDto> LoadDtoAsync(Guid id)
+        {
+            var appointment = await _context.Appointments
+                .AsNoTracking()
+                .Include(a => a.Doctor).ThenInclude(d => d.User)
+                .Include(a => a.Doctor).ThenInclude(d => d.Department)
+                .Include(a => a.Patient).ThenInclude(p => p.User)
+                .FirstAsync(a => a.Id == id);
+
+            return ToDto(appointment);
+        }
+
         public async Task<(AppointmentDto? Data, string? Error)> BookAsync(
             Guid userId, CreateAppointmentDto dto)
         {
@@ -184,6 +196,52 @@ namespace MedislotBackend.Services
             return (ToDto(created), null);
         }
 
+        public async Task<List<AppointmentDto>> GetMyAppointmentsAsync(Guid userId)
+        {
+            var appointments = await _context.Appointments
+                .AsNoTracking()
+                .Where(a => a.Patient.UserId == userId)
+                .Include(a => a.Doctor).ThenInclude(d => d.User)
+                .Include(a => a.Doctor).ThenInclude(d => d.Department)
+                .Include(a => a.Patient).ThenInclude(p => p.User)
+                .OrderByDescending(a => a.AppointmentDate)
+                .ThenByDescending(a => a.StartTime)
+                .ToListAsync();
+
+            return appointments.Select(ToDto).ToList();
+        }
+
+        public async Task<(AppointmentDto? Data, string? Error)> CancelAsync(
+        Guid userId, Guid appointmentId)
+        {
+            // Ownership check: the appointment must belong to this patient
+            var appointment = await _context.Appointments
+                .Include(a => a.Patient)
+                .FirstOrDefaultAsync(a =>
+                    a.Id == appointmentId && a.Patient.UserId == userId);
+
+            if (appointment == null)
+                return (null, "NotFound");
+
+            // Only active appointments can be cancelled
+            if (appointment.Status is "Cancelled" or "Completed" or "NoShow")
+                return (null, "NotCancellable");
+
+            // 2-hour rule (Indian time)
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
+            var now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+            var appointmentStart = appointment.AppointmentDate.ToDateTime(appointment.StartTime);
+
+            if (appointmentStart - now < TimeSpan.FromHours(2))
+                return (null, "TooLate");
+
+            appointment.Status = "Cancelled";
+            appointment.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return (await LoadDtoAsync(appointment.Id), null);
+        }
 
     }
 }

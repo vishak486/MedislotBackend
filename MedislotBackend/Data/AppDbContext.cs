@@ -20,6 +20,7 @@ namespace MedislotBackend.Data
         public DbSet<PrescriptionItem> PrescriptionItems { get; set; }
         public DbSet<ReminderLog> ReminderLogs { get; set; }
         public DbSet<AuditLog> AuditLogs { get; set; }
+        public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
 
 
 

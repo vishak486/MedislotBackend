@@ -2,6 +2,7 @@
 using MedislotBackend.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace MedislotBackend.Controllers
 {
@@ -18,6 +19,7 @@ namespace MedislotBackend.Controllers
             _passwordResetService = passwordResetService;
         }
 
+        [EnableRateLimiting("auth")]
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
         {

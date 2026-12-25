@@ -2,6 +2,7 @@
 using MedislotBackend.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace MedislotBackend.Controllers
 {
@@ -27,6 +28,7 @@ namespace MedislotBackend.Controllers
             return Ok(result);
         }
 
+        [EnableRateLimiting("auth")]
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto dto)
         {

@@ -40,5 +40,12 @@ namespace MedislotBackend.Controllers
                 ? "User activated successfully."
                 : "User deactivated successfully.");
         }
+
+        [HttpGet]
+        public async Task<IActionResult> GetUsers([FromQuery] string? role, [FromQuery] string? search)
+        {
+            var users = await _userService.GetUsersAsync(role, search);
+            return Ok(users);
+        }
     }
 }

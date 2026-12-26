@@ -41,6 +41,8 @@ builder.Services.AddHostedService<ReminderBackgroundService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
 builder.Services.AddScoped<IDoctorPatientService, DoctorPatientService>();
+builder.Services.AddScoped<IPatientRescheduleService, PatientRescheduleService>();
+
 
 //Jwt Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]!;

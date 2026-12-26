@@ -40,6 +40,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddHostedService<ReminderBackgroundService>();
 builder.Services.AddScoped<IPasswordResetService, PasswordResetService>();
 builder.Services.AddScoped<IAdminAppointmentService, AdminAppointmentService>();
+builder.Services.AddScoped<IDoctorPatientService, DoctorPatientService>();
 
 //Jwt Authentication
 var jwtKey = builder.Configuration["Jwt:Key"]!;

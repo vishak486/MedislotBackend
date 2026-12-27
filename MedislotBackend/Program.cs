@@ -9,10 +9,16 @@ using Microsoft.IdentityModel.Tokens;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using QuestPDF.Infrastructure;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
 QuestPDF.Settings.License = LicenseType.Community;
+
+builder.Host.UseSerilog((context, config) =>
+    config.MinimumLevel.Information()
+          .WriteTo.Console()
+          .WriteTo.File("logs/medislot-.txt", rollingInterval: RollingInterval.Day));
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(
@@ -159,6 +165,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseSerilogRequestLogging();
 
 app.UseCors("Frontend");
 

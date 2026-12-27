@@ -10,10 +10,12 @@ namespace MedislotBackend.Services
         private static readonly TimeZoneInfo IstZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Kolkata");
 
         private readonly AppDbContext _context;
+        private readonly IAuditService _auditService;
 
-        public PatientRescheduleService(AppDbContext context)
+        public PatientRescheduleService(AppDbContext context, IAuditService auditService)
         {
             _context = context;
+            _auditService = auditService;
         }
 
         private static RescheduleResult Fail(int statusCode, string error) =>
@@ -94,6 +96,8 @@ namespace MedislotBackend.Services
 
                 await _context.SaveChangesAsync();
                 await tx.CommitAsync();
+
+                await _auditService.LogAsync(userId, "Reschedule", "Appointment", appointment.Id);
 
                 return new RescheduleResult(true, 200, null);
             }

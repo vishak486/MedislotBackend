@@ -9,10 +9,12 @@ namespace MedislotBackend.Services
     public class AppointmentService : IAppointmentService
     {
         private readonly AppDbContext _context;
+        private readonly IAuditService _auditService;
 
-        public AppointmentService(AppDbContext context)
+        public AppointmentService(AppDbContext context,IAuditService auditService)
         {
             _context = context;
+            _auditService = auditService;
         }
 
         private static AppointmentDto ToDto(Appointment a)
@@ -239,6 +241,7 @@ namespace MedislotBackend.Services
             appointment.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
+            await _auditService.LogAsync(userId, "Cancel", "Appointment", appointment.Id);
 
             return (await LoadDtoAsync(appointment.Id), null);
         }
@@ -293,6 +296,7 @@ namespace MedislotBackend.Services
             appointment.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
+            await _auditService.LogAsync(userId, $"Status:{newStatus}", "Appointment", appointment.Id);
 
             return (await LoadDtoAsync(appointment.Id), null);
         }

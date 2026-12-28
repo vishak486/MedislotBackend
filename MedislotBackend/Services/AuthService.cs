@@ -7,6 +7,7 @@ using MedislotBackend.Models.Dtos;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Security.Cryptography;
 
 namespace MedislotBackend.Services
 {
@@ -47,7 +48,7 @@ namespace MedislotBackend.Services
 
             await _context.SaveChangesAsync();
 
-            return GenerateToken(user);
+            return await IssueTokensAsync(user);
         }
 
         public async Task<AuthResponseDto?> LoginAsync(LoginDto dto)
@@ -66,7 +67,7 @@ namespace MedislotBackend.Services
             if (result == PasswordVerificationResult.Failed)
                 return null;
 
-            return GenerateToken(user);
+            return await IssueTokensAsync(user);
         }
 
         private AuthResponseDto GenerateToken(User user)
@@ -89,7 +90,7 @@ namespace MedislotBackend.Services
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(24),
+                expires: DateTime.UtcNow.AddMinutes(15),
                 signingCredentials: credentials
             );
 
@@ -101,6 +102,52 @@ namespace MedislotBackend.Services
                 Email = user.Email,
                 Role = user.Role
             };
+        }
+
+        private static string HashToken(string token)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+            return Convert.ToHexString(bytes);
+        }
+
+        private async Task<AuthResponseDto> IssueTokensAsync(User user)
+        {
+            var response = GenerateToken(user);
+
+            var rawRefreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+            _context.RefreshTokens.Add(new RefreshToken
+            {
+                UserId = user.Id,
+                TokenHash = HashToken(rawRefreshToken),
+                ExpiresAt = DateTime.UtcNow.AddDays(7)
+            });
+
+            await _context.SaveChangesAsync();
+
+            response.RefreshToken = rawRefreshToken;
+            return response;
+        }
+
+        public async Task<AuthResponseDto?> RefreshAsync(string refreshToken)
+        {
+            var hash = HashToken(refreshToken);
+
+            var stored = await _context.RefreshTokens
+                .Include(t => t.User)
+                .FirstOrDefaultAsync(t => t.TokenHash == hash);
+
+            if (stored is null || stored.RevokedAt != null || stored.ExpiresAt <= DateTime.UtcNow)
+                return null;
+
+            if (!stored.User.IsActive)
+                return null;
+
+            // Revoke the used token so it can't be reused
+            stored.RevokedAt = DateTime.UtcNow;
+            await _context.SaveChangesAsync();
+
+            return await IssueTokensAsync(stored.User);
         }
     }
 }

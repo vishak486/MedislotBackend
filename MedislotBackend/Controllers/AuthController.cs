@@ -40,6 +40,19 @@ namespace MedislotBackend.Controllers
             return Ok(result);
         }
 
+        [HttpPost("refresh")]
+        [AllowAnonymous]
+        [EnableRateLimiting("auth")]
+        public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequestDto dto)
+        {
+            var result = await _authService.RefreshAsync(dto.RefreshToken);
+
+            if (result is null)
+                return Unauthorized(new { message = "Invalid or expired refresh token." });
+
+            return Ok(result);
+        }
+
         [HttpGet("profile")]
         [Microsoft.AspNetCore.Authorization.Authorize]
         public IActionResult Profile()

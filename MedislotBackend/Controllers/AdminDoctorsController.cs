@@ -12,10 +12,12 @@ namespace MedislotBackend.Controllers
     public class AdminDoctorsController : ControllerBase
     {
         private readonly IAdminDoctorService _doctorService;
+        private readonly IAdminDoctorListService _adminDoctorListService;
 
-        public AdminDoctorsController(IAdminDoctorService doctorService)
+        public AdminDoctorsController(IAdminDoctorService doctorService, IAdminDoctorListService adminDoctorListService)
         {
             _doctorService = doctorService;
+            _adminDoctorListService = adminDoctorListService;
         }
 
         [HttpGet("{id:guid}")]
@@ -52,6 +54,13 @@ namespace MedislotBackend.Controllers
                 return BadRequest("Department not found.");
 
             return Ok(data);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            var doctors = await _adminDoctorListService.GetAllAsync();
+            return Ok(doctors);
         }
 
     }

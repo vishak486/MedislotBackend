@@ -53,6 +53,7 @@ builder.Services.AddScoped<IDoctorPatientService, DoctorPatientService>();
 builder.Services.AddScoped<IPatientRescheduleService, PatientRescheduleService>();
 builder.Services.AddScoped<IPrescriptionPdfService, PrescriptionPdfService>();
 builder.Services.AddScoped<IAuditService, AuditService>();
+builder.Services.AddScoped<IAdminDoctorListService, AdminDoctorListService>();
 
 
 //Jwt Authentication

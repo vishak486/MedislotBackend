@@ -1,7 +1,9 @@
 import './App.css'
-
-import { Suspense } from "react";
+import {lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
+
+import PublicLayout from "./Components/layout/PublicLayout";
+import DashboardLayout from "./Components/layout/DashboardLayout";
 
 /* Public pages */
 import About from "./Pages/About";
@@ -13,9 +15,9 @@ import Login from "./Pages/Login";
 import NotFound from "./Pages/NotFound";
 import Register from "./Pages/Register";
 
-import PublicLayout from "./Components/layout/PublicLayout";
-import ResetPassword from './Pages/ResetPassword';
-import ForgotPassword from './Pages/ForgotPassword';
+const ForgotPassword = lazy(() => import("./Pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./Pages/ResetPassword"));
+const AdminDashboard = lazy(() => import("./Admin/AdminDashboard"));
 
 const Loader = () => (
   <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "50vh" }}>
@@ -41,6 +43,10 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+
+        <Route path="/admin" element={<DashboardLayout role="admin" />}>
+          <Route index element={<AdminDashboard />} />
+        </Route>
       </Routes>
     </Suspense>
     </>

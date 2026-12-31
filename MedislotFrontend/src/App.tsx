@@ -13,6 +13,10 @@ import Login from "./Pages/Login";
 import NotFound from "./Pages/NotFound";
 import Register from "./Pages/Register";
 
+import PublicLayout from "./Components/layout/PublicLayout";
+import ResetPassword from './Pages/ResetPassword';
+import ForgotPassword from './Pages/ForgotPassword';
+
 const Loader = () => (
   <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "50vh" }}>
     <div className="spinner-border text-primary" role="status" />
@@ -25,14 +29,18 @@ function App() {
     <>
     <Suspense fallback={<Loader />}>
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/about" element={<About />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/doctors" element={<Doctors />} />
-        <Route path="/doctors/:id" element={<DoctorDetails />} />
+        <Route element={<PublicLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/doctors" element={<Doctors />} />
+            <Route path="/doctors/:id" element={<DoctorDetails />} />
+            <Route path="*" element={<NotFound />} />
+        </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="*" element={<NotFound />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>
     </Suspense>
     </>

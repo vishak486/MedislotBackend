@@ -18,6 +18,10 @@ import Register from "./Pages/Register";
 const ForgotPassword = lazy(() => import("./Pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./Pages/ResetPassword"));
 const AdminDashboard = lazy(() => import("./Admin/AdminDashboard"));
+const ManageDoctors = lazy(() => import("./Admin/ManageDoctors"));
+const ManageDepartments = lazy(() => import("./Admin/ManageDepartments"));
+const ManageUsers = lazy(() => import("./Admin/ManageUsers"));
+const AllAppointments = lazy(() => import("./Admin/AllAppointments"));
 
 const Loader = () => (
   <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "50vh" }}>
@@ -46,6 +50,10 @@ function App() {
 
         <Route path="/admin" element={<DashboardLayout role="admin" />}>
           <Route index element={<AdminDashboard />} />
+          <Route path="doctors" element={<ManageDoctors />} />
+          <Route path="departments" element={<ManageDepartments />} />
+          <Route path="users" element={<ManageUsers />} />
+          <Route path="appointments" element={<AllAppointments />} />
         </Route>
       </Routes>
     </Suspense>

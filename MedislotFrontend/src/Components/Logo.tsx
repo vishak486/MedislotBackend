@@ -10,7 +10,7 @@ const Logo = ({ light = false }: LogoProps) => (
       <i className="bi bi-heart-pulse-fill" />
     </span>
     <span className="fs-4 fw-bold" style={{ color: light ? "#fff" : "var(--ms-navy)" }}>
-      Medi<span className="text-gradient">Slot</span>
+      <span className="text-white">Medi</span><span className="text-gradient">Slot</span>
     </span>
   </Link>
 );

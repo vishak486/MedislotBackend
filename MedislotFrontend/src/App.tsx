@@ -27,6 +27,13 @@ const BookAppointment = lazy(() => import("./Patient/BookAppointment"));
 const MyAppointments = lazy(() => import("./Patient/MyAppointments"));
 const MyPrescriptions = lazy(() => import("./Patient/MyPrescriptions"));
 const PatientProfile = lazy(() => import("./Patient/PatientProfile"));
+const DoctorDashboard = lazy(() => import("./Doctor/DoctorDashboard"));
+const DoctorAppointments = lazy(() => import("./Doctor/DoctorAppointments"));
+const Availability = lazy(() => import("./Doctor/Availability"));
+const Leaves = lazy(() => import("./Doctor/Leaves"));
+const MyPatients = lazy(() => import("./Doctor/MyPatients"));
+const PatientHistory = lazy(() => import("./Doctor/PatientHistory"));
+const WritePrescription = lazy(() => import("./Doctor/WritePrescription"));
 
 const Loader = () => (
   <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "50vh" }}>
@@ -66,6 +73,16 @@ function App() {
           <Route path="appointments" element={<MyAppointments />} />
           <Route path="prescriptions" element={<MyPrescriptions />} />
           <Route path="profile" element={<PatientProfile />} />
+        </Route>
+
+        <Route path="/doctor" element={<DashboardLayout role="doctor" />}>
+          <Route index element={<DoctorDashboard />} />
+          <Route path="appointments" element={<DoctorAppointments />} />
+          <Route path="availability" element={<Availability />} />
+          <Route path="leaves" element={<Leaves />} />
+          <Route path="patients" element={<MyPatients />} />
+          <Route path="patients/:patientId" element={<PatientHistory />} />
+          <Route path="prescription/:appointmentId" element={<WritePrescription />} />
         </Route>
       </Routes>
     </Suspense>

@@ -38,14 +38,23 @@ const DashboardLayout = ({ role }: { role: Role }) => {
             <Link to="/" className="icon-btn" aria-label="Go to website"><i className="bi bi-house" /></Link>
             <Dropdown align="end">
               <Dropdown.Toggle as="button" className="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2 shadow-none">
-                <Avatar name="Admin User" size={42} />
+                <Avatar name={role} size={42} />
                 <span className="d-none d-md-block text-start lh-sm">
-                  <span className="d-block fw-semibold small" style={{ color: "var(--ms-navy)" }}>Admin User</span>
-                  <small className="text-muted-ms text-capitalize">{role}</small>
+                  <span className="d-block fw-semibold small text-capitalize" style={{ color: "var(--ms-navy)" }}>
+                    {role}
+                  </span>
                 </span>
                 <i className="bi bi-chevron-down small d-none d-md-block text-muted-ms" />
               </Dropdown.Toggle>
               <Dropdown.Menu>
+                {role === "patient" && (
+                  <>
+                    <Dropdown.Item as={Link} to="/patient/profile">
+                      <i className="bi bi-person-circle me-2" />My profile
+                    </Dropdown.Item>
+                    <Dropdown.Divider />
+                  </>
+                )}
                 <Dropdown.Item as={Link} to="/"><i className="bi bi-globe me-2" />Website</Dropdown.Item>
                 <Dropdown.Divider />
                 <Dropdown.Item as={Link} to="/login" className="text-danger">

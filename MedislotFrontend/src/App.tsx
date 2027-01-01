@@ -22,6 +22,11 @@ const ManageDoctors = lazy(() => import("./Admin/ManageDoctors"));
 const ManageDepartments = lazy(() => import("./Admin/ManageDepartments"));
 const ManageUsers = lazy(() => import("./Admin/ManageUsers"));
 const AllAppointments = lazy(() => import("./Admin/AllAppointments"));
+const PatientDashboard = lazy(() => import("./Patient/PatientDashboard"));
+const BookAppointment = lazy(() => import("./Patient/BookAppointment"));
+const MyAppointments = lazy(() => import("./Patient/MyAppointments"));
+const MyPrescriptions = lazy(() => import("./Patient/MyPrescriptions"));
+const PatientProfile = lazy(() => import("./Patient/PatientProfile"));
 
 const Loader = () => (
   <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "50vh" }}>
@@ -54,6 +59,13 @@ function App() {
           <Route path="departments" element={<ManageDepartments />} />
           <Route path="users" element={<ManageUsers />} />
           <Route path="appointments" element={<AllAppointments />} />
+        </Route>
+        <Route path="/patient" element={<DashboardLayout role="patient" />}>
+          <Route index element={<PatientDashboard />} />
+          <Route path="book" element={<BookAppointment />} />
+          <Route path="appointments" element={<MyAppointments />} />
+          <Route path="prescriptions" element={<MyPrescriptions />} />
+          <Route path="profile" element={<PatientProfile />} />
         </Route>
       </Routes>
     </Suspense>

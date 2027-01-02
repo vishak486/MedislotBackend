@@ -36,9 +36,9 @@ const postAuth = async (path: string, body: object): Promise<AuthResponse> => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
         });
-    } catch {
-        throw new Error("Cannot reach the server. Please try again.");
-    }
+    } catch (error) {
+    throw new Error("Cannot reach the server. Please try again.", { cause: error });
+  }
 
     const data = await response.json().catch(() => null);
 

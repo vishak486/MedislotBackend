@@ -1,5 +1,5 @@
 import './App.css'
-import {lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 
 import PublicLayout from "./Components/layout/PublicLayout";
@@ -14,6 +14,8 @@ import Home from "./Pages/Home";
 import Login from "./Pages/Login";
 import NotFound from "./Pages/NotFound";
 import Register from "./Pages/Register";
+
+import ProtectedRoute from "./Components/ProtectedRoute";
 
 const ForgotPassword = lazy(() => import("./Pages/ForgotPassword"));
 const ResetPassword = lazy(() => import("./Pages/ResetPassword"));
@@ -45,47 +47,55 @@ function App() {
 
   return (
     <>
-    <Suspense fallback={<Loader />}>
-      <Routes>
-        <Route element={<PublicLayout />}>
+      <Suspense fallback={<Loader />}>
+        <Routes>
+          <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/doctors" element={<Doctors />} />
             <Route path="/doctors/:id" element={<DoctorDetails />} />
             <Route path="*" element={<NotFound />} />
-        </Route>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+          </Route>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
-        <Route path="/admin" element={<DashboardLayout role="admin" />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="doctors" element={<ManageDoctors />} />
-          <Route path="departments" element={<ManageDepartments />} />
-          <Route path="users" element={<ManageUsers />} />
-          <Route path="appointments" element={<AllAppointments />} />
-        </Route>
-        <Route path="/patient" element={<DashboardLayout role="patient" />}>
-          <Route index element={<PatientDashboard />} />
-          <Route path="book" element={<BookAppointment />} />
-          <Route path="appointments" element={<MyAppointments />} />
-          <Route path="prescriptions" element={<MyPrescriptions />} />
-          <Route path="profile" element={<PatientProfile />} />
-        </Route>
+          <Route element={<ProtectedRoute role="Admin" />}>
+            <Route path="/admin" element={<DashboardLayout role="admin" />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="doctors" element={<ManageDoctors />} />
+              <Route path="departments" element={<ManageDepartments />} />
+              <Route path="users" element={<ManageUsers />} />
+              <Route path="appointments" element={<AllAppointments />} />
+            </Route>
+          </Route>
 
-        <Route path="/doctor" element={<DashboardLayout role="doctor" />}>
-          <Route index element={<DoctorDashboard />} />
-          <Route path="appointments" element={<DoctorAppointments />} />
-          <Route path="availability" element={<Availability />} />
-          <Route path="leaves" element={<Leaves />} />
-          <Route path="patients" element={<MyPatients />} />
-          <Route path="patients/:patientId" element={<PatientHistory />} />
-          <Route path="prescription/:appointmentId" element={<WritePrescription />} />
-        </Route>
-      </Routes>
-    </Suspense>
+          <Route element={<ProtectedRoute role="Patient" />}>
+            <Route path="/patient" element={<DashboardLayout role="patient" />}>
+              <Route index element={<PatientDashboard />} />
+              <Route path="book" element={<BookAppointment />} />
+              <Route path="appointments" element={<MyAppointments />} />
+              <Route path="prescriptions" element={<MyPrescriptions />} />
+              <Route path="profile" element={<PatientProfile />} />
+            </Route>
+          </Route>
+
+          <Route element={<ProtectedRoute role="Doctor" />}>
+            <Route path="/doctor" element={<DashboardLayout role="doctor" />}>
+              <Route index element={<DoctorDashboard />} />
+              <Route path="appointments" element={<DoctorAppointments />} />
+              <Route path="availability" element={<Availability />} />
+              <Route path="leaves" element={<Leaves />} />
+              <Route path="patients" element={<MyPatients />} />
+              <Route path="patients/:patientId" element={<PatientHistory />} />
+              <Route path="prescription/:appointmentId" element={<WritePrescription />} />
+            </Route>
+          </Route>
+
+        </Routes>
+      </Suspense>
     </>
   )
 }

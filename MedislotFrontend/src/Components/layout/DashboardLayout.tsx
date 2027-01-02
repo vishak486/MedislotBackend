@@ -1,14 +1,27 @@
 import { useEffect, useState } from "react";
 import { Dropdown, Offcanvas } from "react-bootstrap";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import Avatar from "../Avatar";
 import Logo from "../Logo";
 import Sidebar, { SidebarContent } from "./Sidebar";
 import type { Role } from "./Sidebar";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { logout } from "../../redux/slices/AuthSlice";
 
 const DashboardLayout = ({ role }: { role: Role }) => {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+
+  const { user } = useAppSelector((state) => state.auth);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const name = user?.fullName ?? "";
+
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate("/login");
+  };
 
   // Start every page at the top
   useEffect(() => {
@@ -38,11 +51,12 @@ const DashboardLayout = ({ role }: { role: Role }) => {
             <Link to="/" className="icon-btn" aria-label="Go to website"><i className="bi bi-house" /></Link>
             <Dropdown align="end">
               <Dropdown.Toggle as="button" className="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2 shadow-none">
-                <Avatar name={role} size={42} />
+                <Avatar name={name} size={42} />
                 <span className="d-none d-md-block text-start lh-sm">
-                  <span className="d-block fw-semibold small text-capitalize" style={{ color: "var(--ms-navy)" }}>
-                    {role}
+                  <span className="d-block fw-semibold small" style={{ color: "var(--ms-navy)" }}>
+                    {name}
                   </span>
+                  <small className="text-muted-ms text-capitalize">{role}</small>
                 </span>
                 <i className="bi bi-chevron-down small d-none d-md-block text-muted-ms" />
               </Dropdown.Toggle>
@@ -57,7 +71,7 @@ const DashboardLayout = ({ role }: { role: Role }) => {
                 )}
                 <Dropdown.Item as={Link} to="/"><i className="bi bi-globe me-2" />Website</Dropdown.Item>
                 <Dropdown.Divider />
-                <Dropdown.Item as={Link} to="/login" className="text-danger">
+                <Dropdown.Item onClick={handleLogout} className="text-danger">
                   <i className="bi bi-box-arrow-right me-2" />Sign out
                 </Dropdown.Item>
               </Dropdown.Menu>

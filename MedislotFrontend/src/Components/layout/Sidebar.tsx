@@ -1,6 +1,8 @@
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import Avatar from "../Avatar";
 import Logo from "../Logo";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { logout } from "../../redux/slices/AuthSlice";
 
 export type Role = "admin" | "doctor" | "patient";
 
@@ -9,6 +11,38 @@ interface SidebarContentProps {
   onNavigate?: () => void;
   showBrand?: boolean;
 }
+
+// The user name and the Sign out button at the bottom of the sidebar
+const SideUser = ({ onNavigate }: { onNavigate?: () => void }) => {
+  const { user } = useAppSelector((state) => state.auth);
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    dispatch(logout());
+    if (onNavigate) onNavigate();
+    navigate("/login");
+  };
+
+  const name = user?.fullName ?? "";
+
+  return (
+    <div className="side-user">
+      <Avatar name={name} size={40} />
+      <div style={{ minWidth: 0 }}>
+        <div className="fw-semibold small text-truncate">{name}</div>
+        <button
+          type="button"
+          className="small p-0 border-0 bg-transparent"
+          style={{ color: "#5eead4" }}
+          onClick={handleLogout}
+        >
+          <i className="bi bi-box-arrow-right me-1" />Sign out
+        </button>
+      </div>
+    </div>
+  );
+};
 
 export const SidebarContent = ({ role, onNavigate, showBrand = true }: SidebarContentProps) => (
   <>
@@ -34,15 +68,6 @@ export const SidebarContent = ({ role, onNavigate, showBrand = true }: SidebarCo
             <i className="bi bi-calendar2-check" />All Appointments
           </NavLink>
         </nav>
-        <div className="side-user">
-          <Avatar name="Admin" size={40} />
-          <div style={{ minWidth: 0 }}>
-            <div className="fw-semibold small text-truncate">Admin</div>
-            <NavLink to="/login" className="small" style={{ color: "#5eead4" }}>
-              <i className="bi bi-box-arrow-right me-1" />Sign out
-            </NavLink>
-          </div>
-        </div>
       </>
     )}
 
@@ -66,15 +91,6 @@ export const SidebarContent = ({ role, onNavigate, showBrand = true }: SidebarCo
             <i className="bi bi-person-circle" />My Profile
           </NavLink>
         </nav>
-        <div className="side-user">
-          <Avatar name="Patient" size={40} />
-          <div style={{ minWidth: 0 }}>
-            <div className="fw-semibold small text-truncate">Patient</div>
-            <NavLink to="/login" className="small" style={{ color: "#5eead4" }}>
-              <i className="bi bi-box-arrow-right me-1" />Sign out
-            </NavLink>
-          </div>
-        </div>
       </>
     )}
 
@@ -98,17 +114,10 @@ export const SidebarContent = ({ role, onNavigate, showBrand = true }: SidebarCo
             <i className="bi bi-people" />My Patients
           </NavLink>
         </nav>
-        <div className="side-user">
-          <Avatar name="Doctor" size={40} />
-          <div style={{ minWidth: 0 }}>
-            <div className="fw-semibold small text-truncate">Doctor</div>
-            <NavLink to="/login" className="small" style={{ color: "#5eead4" }}>
-              <i className="bi bi-box-arrow-right me-1" />Sign out
-            </NavLink>
-          </div>
-        </div>
       </>
     )}
+
+    <SideUser onNavigate={onNavigate} />
   </>
 );
 
